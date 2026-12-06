@@ -1,6 +1,6 @@
 # WP3 Part B: XGBoost Hyperparameter Tuning Experiments Report
 
-This report covers all **8 hyperparameter tuning experiments** for XGBoost on the validation set (`16,000` validation samples out of `80,000` training and validation samples with `54` features). Each experiment used a 4-stage grid search with `PredefinedSplit` to lower **validation log loss** and match or beat the **Logistic Regression baseline** (`0.358069` log loss, `83.80%` accuracy, `0.904187` ROC-AUC, `0.729210` F1 score), while improving over the **Untuned XGBoost baseline** (`0.369669` log loss, `83.3438%` accuracy).
+This report covers all **8 hyperparameter tuning experiments** for XGBoost on the validation set (`16,000` validation samples out of `80,000` training and validation samples with `34` features). Each experiment used a 4-stage grid search with `PredefinedSplit` to lower **validation log loss** and match or beat the **Logistic Regression baseline** (`0.358069` log loss, `83.80%` accuracy, `0.904187` ROC-AUC, `0.729210` F1 score), while improving over the **Untuned XGBoost baseline** (`0.369669` log loss, `83.3438%` accuracy).
 
 Experiments are ordered from **Experiment 1 (worst validation log loss)** to **Experiment 8 (best validation log loss)**.
 
