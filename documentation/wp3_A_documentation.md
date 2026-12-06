@@ -1,104 +1,174 @@
-# Work Package 3: Logistic Regression Baseline & Tuning w/ XGBoost Grid Search
+# WP3 Part B: XGBoost Hyperparameter Tuning Experiments Report
 
-## 1. Objective
-Work Package 3 establishes a secondary linear baseline using a default-parameter Logistic Regression classifier and executes a systematic, parallelized hyperparameter optimization of the baseline XGBoost classifier from Work Package 2 using scikit-learn's `GridSearchCV` and `PredefinedSplit`. Both resulting serialized models are prepared for final unseen test evaluation in Work Package 4.
+This report covers all **8 hyperparameter tuning experiments** for XGBoost on the validation set (`16,000` validation samples out of `80,000` training and validation samples with `54` features). Each experiment used a 4-stage grid search with `PredefinedSplit` to lower **validation log loss** and match or beat the **Logistic Regression baseline** (`0.358069` log loss, `83.80%` accuracy, `0.904187` ROC-AUC, `0.729210` F1 score), while improving over the **Untuned XGBoost baseline** (`0.369669` log loss, `83.3438%` accuracy).
 
-## 2. Dataset & Validation Alignment (`PredefinedSplit`)
-WP3 uses the exact preprocessed, encoded, and stratified CSV partitions produced in Work Package 1 (100,000 total records, 54 encoded input features):
+Experiments are ordered from **Experiment 1 (worst validation log loss)** to **Experiment 8 (best validation log loss)**.
 
-- **Training Set:** 64,000 records (64%) — Class 0: 43,518 (67.9969%), Class 1: 20,482 (32.0031%)
-- **Validation Set:** 16,000 records (16%) — Class 0: 10,879 (67.9938%), Class 1: 5,121 (32.0063%)
-- **Testing Set (Reserved):** 20,000 records (20%) — strictly excluded from all WP3 training, scaling, and grid search operations to prevent test-set leakage prior to WP4.
+---
 
-To evaluate all `GridSearchCV` candidate configurations against the fixed WP1 validation partition rather than generating new random K-fold splits, `X_train` and `X_val` were concatenated into an 80,000-row search matrix paired with a `PredefinedSplit` index vector (`-1` for all 64,000 training rows, `0` for all 16,000 validation rows; `n_splits = 1`).
+## Baseline & General Tuning Plots
 
-> **Note on Split Proportion:** While the project brief mentions an illustrative 10% validation split, WP1 (`data_preprocess.py`) and WP2 (`wp2_documentation.md`) implemented an 80/20 split on the 80% non-test pool (yielding 64% train / 16% validation / 20% test). WP3 preserves this exact WP1/WP2 partition so all validation metrics remain directly comparable.
+Before and alongside the numbered experiment runs, these unnumbered plots in `performances/` show baseline XGBoost learning behavior and general stage/final tuned curves:
 
-## 3. Secondary Baseline: Logistic Regression
-### 3.1 Preprocessing & Convergence Analysis
-Logistic Regression uses L2-regularized L-BFGS optimization by default, which is sensitive to feature scale differences. In `X_train_encoded.csv`, continuous features range up to 200 (`admission_grade`, `previous_qualification_grade`) and 120 (`commute_time_mins`), whereas one-hot encoded categorical flags occupy `[0, 1]`.
+* ![Baseline XGBoost Log Loss](../performances/xgboost_logloss.png)
+* ![Baseline XGBoost Classification Error](../performances/xgboost_error.png)
+* ![General Stage 1 Depth vs. Trees](../performances/wp3_stage1_depth_trees.png)
+* ![General Stage 2 Learning Rate vs. Trees](../performances/wp3_stage2_lr_trees.png)
+* ![General Stage 3 Subsampling Summary](../performances/wp3_stage3_subsampling.png)
+* ![General Tuned XGBoost Log Loss](../performances/xgboost_tuned_logloss.png)
+* ![General Tuned XGBoost Classification Error](../performances/xgboost_tuned_error.png)
 
-- **Unscaled Default `LogisticRegression()` (Diagnostic):** Failed to converge within `max_iter=100` (`lbfgs failed to converge`), yielding **82.29%** validation accuracy, **0.381474** log loss, and **0.8904** ROC-AUC.
-- **Scaled Default Pipeline (`StandardScaler` + `LogisticRegression()`):** Wrapping `StandardScaler()` and `LogisticRegression()` inside a scikit-learn `Pipeline` preserves all Logistic Regression hyperparameters strictly at their defaults (`C=1.0`, `penalty="l2"`, `solver="lbfgs"`, `max_iter=100`), fits scaling parameters exclusively on `X_train` (preventing data leakage), and converges cleanly in **14 iterations**.
+---
 
-### 3.2 Logistic Regression Validation Results
-| Metric | Value |
-| :--- | :---: |
-| Iterations to Converge | 14 |
-| Validation Accuracy | **83.80%** |
-| Validation Log Loss | **0.358069** |
-| Validation ROC-AUC | **0.9042** |
-| Precision (Class 1 - Dropout) | 0.7841 |
-| Recall (Class 1 - Dropout) | 0.6815 |
-| F1-Score (Class 1 - Dropout) | 0.7292 |
-| Loaded Model Accuracy (Joblib) | 83.80% |
+## Why Stage 1–3 Hyperparameter Ranges Changed Across Experiments
 
-**Confusion Matrix (Validation Set, n = 16,000):**
-- True Negatives (Class 0 correctly predicted): **9,918**
-- False Positives (Class 0 predicted as Dropout): **961**
-- False Negatives (Dropout missed): **1,631**
-- True Positives (Dropout correctly predicted): **3,490**
+As we ran experiments and checked the plots, we changed the search ranges in Stages 1 to 3 for clear, practical reasons:
 
-Notably, the converged linear baseline outperforms the untuned WP2 XGBoost baseline (83.34% accuracy, 0.369669 log loss), demonstrating strong additive signal in the dataset and highlighting why untuned XGBoost (default `learning_rate=0.3`, `max_depth=6`, early-stopped at iteration 31) requires systematic regularization and shrinkage tuning.
+* **Stage 1 (`max_depth` and `n_estimators`):** We started with a wide check (`max_depth: [1, 2, 3, 4]`, `n_estimators: [50, 100, 150, 200, 300]`) in Experiment 1. Shallow trees (`max_depth=1`) worked best because deeper trees on this dataset fit training noise more easily and raised log loss. In Experiments 2–5, we focused mostly on `max_depth=[1]` and tested higher tree counts (`200` to `400`) to see if more small trees helped early learning. In Experiments 6 and 7, we brought `max_depth=[1, 2]` back into smaller tests to double-check depth `2` against depth `1`, before returning to a wider `[1, 2, 3, 5]` grid in Experiment 8.
+* **Stage 2 (`learning_rate` and `n_estimators`):** When `learning_rate` is smaller, the model takes smaller steps and needs more trees (`n_estimators`) to reach a good solution without jumping past the best point. Experiment 1 used a broad range (`learning_rate: [0.01, 0.02, 0.03, 0.05, 0.08]`, `n_estimators: [1500, 2500, 3500, 4000]`). In later experiments, we narrowed `learning_rate` around `0.015` to `0.04` and adjusted `n_estimators` between `2000` and `4500` so the learning rate and tree count matched well and kept runtimes reasonable.
+* **Stage 3 (`subsample`, `colsample_bytree`, and `colsample_bylevel`):** Random sampling of rows (`subsample`) and features (`colsample_bytree` per tree, `colsample_bylevel` per tree level) reduces **overfitting** and makes predicted probabilities smoother. Experiment 1 tested wide ranges (`subsample` up to `0.7`, `colsample_bytree` up to `0.7`, `colsample_bylevel` up to `0.85`). Because lower row sampling (`0.25–0.4`) and moderate column sampling (`0.4–0.65`) gave better log loss in earlier runs, Experiments 2–7 zoomed in on those tighter ranges, while Experiment 8 kept wider values (`0.3–1.0` and `0.5–1.0`) to check broader sampling options.
 
-## 4. XGBoost Hyperparameter Tuning (`GridSearchCV`)
-### 4.1 Multithreading Configuration (Brownlee Ch. 11)
-Following Chapter 11 of Brownlee (2018), parallelism was configured at the `GridSearchCV` level (`n_jobs=-1`) while restricting each individual `XGBClassifier` estimator to a single thread (`n_jobs=1`). This prevents nested OpenMP thread oversubscription across CPU cores and maximizes throughput across candidate fits.
+---
 
-### 4.2 Systematic Tuning Strategy (Brownlee Ch. 14–16)
-Optimization minimized validation logarithmic loss (`scoring="neg_log_loss"`, consistent with WP2's `logloss` objective and Brownlee Chapters 14–16) while simultaneously logging validation `accuracy` and `roc_auc`. To avoid validation leakage from `GridSearchCV`'s default refit over `X_train + X_val`, `refit=False` was used during search, and the final optimal model was fit strictly on `X_train` (64,000 rows).
+## Experiment-by-Experiment Breakdown & Plots
 
-| Stage | Reference | Hyperparameters Tuned | Candidate Grid | Best Stage Parameters | Best Val Log Loss |
-| :--- | :--- | :--- | :--- | :--- | :---: |
-| Stage 1 | Ch. 14 | `max_depth`, `n_estimators` | `max_depth`: `[3, 5, 7, 9]`<br>`n_estimators`: `[50, 100, 150, 200]` | `[FILL AFTER RUNNING]` | `[FILL]` |
-| Stage 2 | Ch. 15 | `learning_rate`, `n_estimators` | `learning_rate`: `[0.01, 0.05, 0.1, 0.2, 0.3]`<br>`n_estimators`: `[100, 200, 300, 400, 500]` | `[FILL AFTER RUNNING]` | `[FILL]` |
-| Stage 3 | Ch. 16 | `subsample`, `colsample_bytree`, `colsample_bylevel` | Each over `[0.6, 0.8, 1.0]` (27 combos) | `[FILL AFTER RUNNING]` | `[FILL]` |
-| Stage 4 | Ch. 14–16 | Joint Exhaustive Refinement (all 6 parameters) | Centered neighborhood around Stage 1–3 winners | `[FILL AFTER RUNNING]` | `[FILL]` |
+### Experiment 1 (Validation Log Loss: `0.358943` | Accuracy: `83.74%`)
+* **Selected Stage 4 / Final Hyperparameters:** `max_depth=1`, `learning_rate=0.05`, `n_estimators=1500`, `subsample=0.5`, `colsample_bytree=0.4`, `colsample_bylevel=0.8`
+* **Search Grids:**
+  * Stage 1: `max_depth: [1, 2, 3, 4]`, `n_estimators: [50, 100, 150, 200, 300]`
+  * Stage 2: `learning_rate: [0.01, 0.02, 0.03, 0.05, 0.08]`, `n_estimators: [1500, 2500, 3500, 4000]`
+  * Stage 3: `subsample: [0.2, 0.3, 0.4, 0.5, 0.7]`, `colsample_bytree: [0.3, 0.4, 0.5, 0.6, 0.7]`, `colsample_bylevel: [0.5, 0.6, 0.7, 0.85]`
+  * Stage 4: `max_depth: [1, 2]`, `n_estimators: [1100, 1500]`, `learning_rate: [0.05, 0.08]`, `subsample: [0.4, 0.5]`, `colsample_bytree: [0.3, 0.4]`, `colsample_bylevel: [0.7, 0.8]`
+* **Plots:**
+  * ![Exp 1 Stage 1 Depth vs. Trees](../performances/wp3_stage1_depth_trees_exp1.png)
+  * ![Exp 1 Stage 2 Learning Rate vs. Trees](../performances/wp3_stage2_lr_trees_exp1.png)
+  * ![Exp 1 Stage 3 Subsampling Summary](../performances/wp3_stage3_subsampling_exp1.png)
+  * ![Exp 1 Tuned Log Loss Curve](../performances/xgboost_tuned_logloss_exp1.png)
+  * ![Exp 1 Tuned Error Curve](../performances/xgboost_tuned_error_exp1.png)
+  * ![Exp 1 Benchmark Comparison](../performances/xgboost_tuning_experiment_exp1.png)
 
-### 4.3 Tuning Curve Diagnostics
-- **Stage 1 — Tree Depth vs. Number of Trees:** `../performances/wp3_stage1_depth_trees.png`
-- **Stage 2 — Learning Rate vs. Number of Trees:** `../performances/wp3_stage2_lr_trees.png`
-- **Stage 3 — Row & Column Subsampling:** `../performances/wp3_stage3_subsampling.png`
-- **Final Tuned Learning Curves:** `../performances/xgboost_tuned_logloss.png` and `../performances/xgboost_tuned_error.png`
+---
 
-## 5. Validation Benchmark Comparison
-| Model | Validation Accuracy | Validation Log Loss | Validation ROC-AUC | Validation F1 (Class 1) |
-| :--- | :---: | :---: | :---: | :---: |
-| WP2 Baseline XGBoost (Untuned, Early Stop @ 31) | 83.34% | 0.369669 | N/A (WP2) | N/A (WP2) |
-| WP3 Baseline Logistic Regression (Default, Scaled) | 83.80% | 0.358069 | 0.9042 | 0.7292 |
-| WP3 Tuned XGBoost (`GridSearchCV` Optimal) | `[FILL AFTER RUNNING]` | `[FILL AFTER RUNNING]` | `[FILL AFTER RUNNING]` | `[FILL AFTER RUNNING]` |
+### Experiment 2 (Validation Log Loss: `0.358843` | Accuracy: `83.73%`)
+* **Selected Stage 4 / Final Hyperparameters:** `max_depth=1`, `learning_rate=0.035`, `n_estimators=2600`, `subsample=0.35`, `colsample_bytree=0.55`, `colsample_bylevel=0.6`
+* **Search Grids:**
+  * Stage 1: `max_depth: [1]`, `n_estimators: [200, 300]`
+  * Stage 2: `learning_rate: [0.02, 0.028, 0.035]`, `n_estimators: [2500, 3000, 3500]`
+  * Stage 3: `subsample: [0.25, 0.3, 0.35]`, `colsample_bytree: [0.45, 0.5, 0.55]`, `colsample_bylevel: [0.5, 0.6, 0.7]`
+  * Stage 4: `max_depth: [1, 2]`, `n_estimators: [2600, 3500]`, `learning_rate: [0.01, 0.035]`, `subsample: [0.35, 0.45]`, `colsample_bytree: [0.45, 0.55]`, `colsample_bylevel: [0.5, 0.6]`
+* **Plots:**
+  * ![Exp 2 Stage 1 Depth vs. Trees](../performances/wp3_stage1_depth_trees_exp2.png)
+  * ![Exp 2 Stage 2 Learning Rate vs. Trees](../performances/wp3_stage2_lr_trees_exp2.png)
+  * ![Exp 2 Stage 3 Subsampling Summary](../performances/wp3_stage3_subsampling_exp2.png)
+  * ![Exp 2 Tuned Log Loss Curve](../performances/xgboost_tuned_logloss_exp2.png)
+  * ![Exp 2 Tuned Error Curve](../performances/xgboost_tuned_error_exp2.png)
+  * ![Exp 2 Benchmark Comparison](../performances/xgboost_tuning_experiment_exp2.png)
 
-## 6. Model Serialization
-Both WP3 models were serialized using `joblib.dump()` and verified via `joblib.load()` against the validation set to guarantee exact prediction and probability parity (`np.array_equal` and `np.allclose`):
+---
 
-- Secondary Baseline: `models/logistic_regression_baseline.joblib` (verified at 83.80% accuracy)
-- Optimized XGBoost: `models/xgboost_tuned.joblib` (`[FILL AFTER RUNNING]`% verified accuracy)
+### Experiment 3 (Validation Log Loss: `0.358836` | Accuracy: `83.66%`)
+* **Selected Stage 4 / Final Hyperparameters:** `max_depth=1`, `learning_rate=0.04`, `n_estimators=2250`, `subsample=0.4`, `colsample_bytree=0.5`, `colsample_bylevel=0.5`
+* **Search Grids:**
+  * Stage 1: `max_depth: [1]`, `n_estimators: [200, 250, 300]`
+  * Stage 2: `learning_rate: [0.025, 0.03, 0.04]`, `n_estimators: [2000, 2500, 3000]`
+  * Stage 3: `subsample: [0.25, 0.3, 0.4]`, `colsample_bytree: [0.4, 0.5]`, `colsample_bylevel: [0.5, 0.65, 0.75]`
+  * Stage 4: `max_depth: [1, 2]`, `n_estimators: [2250, 3000]`, `learning_rate: [0.01, 0.04]`, `subsample: [0.4, 0.5]`, `colsample_bytree: [0.5, 0.6]`, `colsample_bylevel: [0.5, 0.6]`
+* **Plots:**
+  * ![Exp 3 Stage 1 Depth vs. Trees](../performances/wp3_stage1_depth_trees_exp3.png)
+  * ![Exp 3 Stage 2 Learning Rate vs. Trees](../performances/wp3_stage2_lr_trees_exp3.png)
+  * ![Exp 3 Stage 3 Subsampling Summary](../performances/wp3_stage3_subsampling_exp3.png)
+  * ![Exp 3 Tuned Log Loss Curve](../performances/xgboost_tuned_logloss_exp3.png)
+  * ![Exp 3 Tuned Error Curve](../performances/xgboost_tuned_error_exp3.png)
+  * ![Exp 3 Benchmark Comparison](../performances/xgboost_tuning_experiment_exp3.png)
 
-Because the Logistic Regression artifact is saved as a scikit-learn `Pipeline`, Work Package 4 can invoke `.predict(X_test)` and `.predict_proba(X_test)` directly on `X_test_encoded.csv` with no additional scaling code.
+---
 
-## 7. Implementation Adaptations
-- Used `PredefinedSplit` over WP1's fixed 64%/16% train/validation CSVs instead of random `StratifiedKFold` to maintain zero leakage and strict comparability with WP2.
-- Configured `refit=False` in `GridSearchCV` and explicitly refit the selected model on `X_train` only so validation metrics remain unbiased.
-- Applied `StandardScaler` inside a `Pipeline` for default `LogisticRegression()` to resolve L-BFGS non-convergence without tuning any classifier hyperparameters.
-- Used `n_jobs=1` on `XGBClassifier` inside `GridSearchCV(n_jobs=-1)` to prevent nested thread contention on multi-core CPUs.
+### Experiment 4 (Validation Log Loss: `0.358834` | Accuracy: `83.74%`)
+* **Selected Stage 4 / Final Hyperparameters:** `max_depth=2`, `learning_rate=0.01`, `n_estimators=3400`, `subsample=0.35`, `colsample_bytree=0.6`, `colsample_bylevel=0.8`
+* **Search Grids:**
+  * Stage 1: `max_depth: [1]`, `n_estimators: [200]`
+  * Stage 2: `learning_rate: [0.015, 0.02, 0.025]`, `n_estimators: [2500, 3500, 4500]`
+  * Stage 3: `subsample: [0.25, 0.3, 0.35]`, `colsample_bytree: [0.4, 0.5, 0.6]`, `colsample_bylevel: [0.6, 0.7, 0.8]`
+  * Stage 4: `max_depth: [1, 2]`, `n_estimators: [3400, 4500]`, `learning_rate: [0.01, 0.025]`, `subsample: [0.35, 0.45]`, `colsample_bytree: [0.5, 0.6]`, `colsample_bylevel: [0.7, 0.8]`
+* **Plots:**
+  * ![Exp 4 Stage 1 Depth vs. Trees](../performances/wp3_stage1_depth_trees_exp4.png)
+  * ![Exp 4 Stage 2 Learning Rate vs. Trees](../performances/wp3_stage2_lr_trees_exp4.png)
+  * ![Exp 4 Stage 3 Subsampling Summary](../performances/wp3_stage3_subsampling_exp4.png)
+  * ![Exp 4 Tuned Log Loss Curve](../performances/xgboost_tuned_logloss_exp4.png)
+  * ![Exp 4 Tuned Error Curve](../performances/xgboost_tuned_error_exp4.png)
+  * ![Exp 4 Benchmark Comparison](../performances/xgboost_tuning_experiment_exp4.png)
 
-## 8. Deliverables
-- Secondary baseline script: `src/logistic_regression_baseline.py`
-- XGBoost GridSearchCV script: `src/xgboost_grid_search.py`
-- Serialized Logistic Regression pipeline: `models/logistic_regression_baseline.joblib`
-- Serialized Tuned XGBoost model: `models/xgboost_tuned.joblib`
-- Logistic Regression benchmark summary: `performances/logistic_regression_baseline_results.csv`
-- Stage 1–4 GridSearchCV logs: `performances/xgboost_gridsearch_stage1_trees.csv`, `stage2_lr.csv`, `stage3_subsampling.csv`, `stage4_joint.csv`
-- Tuned XGBoost summary & history: `performances/xgboost_tuned_results.csv`, `performances/xgboost_tuned_training_history.csv`
-- Consolidated WP2 vs. WP3 comparison: `performances/wp3_model_comparison.csv`
-- Diagnostic & learning plots: `performances/wp3_stage1_depth_trees.png`, `wp3_stage2_lr_trees.png`, `wp3_stage3_subsampling.png`, `xgboost_tuned_logloss.png`, `xgboost_tuned_error.png`
-- WP3 documentation: `documentation/wp3_documentation.md`
+---
 
-## 9. References
-- Brownlee, J. (2018). *XGBoost with Python: Gradient boosted trees with XGBoost and scikit-learn*. Machine Learning Mastery.
-  - Chapter 11: Tune Multithreading Support for XGBoost.
-  - Chapter 14: Tune the Number and Size of Decision Trees with XGBoost.
-  - Chapter 15: Tune Learning Rate and Number of Trees with XGBoost.
-  - Chapter 16: Tuning Stochastic Gradient Boosting with XGBoost.
-- Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). *Applied Logistic Regression* (3rd ed.). John Wiley & Sons.
-- Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., et al. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830. (Reference for `LogisticRegression`, `StandardScaler`, `Pipeline`, `GridSearchCV`, and `PredefinedSplit`).
+### Experiment 5 (Validation Log Loss: `0.358775` | Accuracy: `83.69%`)
+* **Selected Stage 4 / Final Hyperparameters:** `max_depth=2`, `learning_rate=0.01`, `n_estimators=3000`, `subsample=0.3`, `colsample_bytree=0.6`, `colsample_bylevel=0.8`
+* **Search Grids:**
+  * Stage 1: `max_depth: [1]`, `n_estimators: [250, 300, 400]`
+  * Stage 2: `learning_rate: [0.015, 0.02, 0.03]`, `n_estimators: [3000, 4000]`
+  * Stage 3: `subsample: [0.2, 0.3, 0.35]`, `colsample_bytree: [0.4, 0.5]`, `colsample_bylevel: [0.5, 0.7]`
+  * Stage 4: `max_depth: [1, 2]`, `n_estimators: [3000, 4000]`, `learning_rate: [0.01, 0.03]`, `subsample: [0.3, 0.4]`, `colsample_bytree: [0.5, 0.6]`, `colsample_bylevel: [0.7, 0.8]`
+* **Plots:**
+  * ![Exp 5 Stage 1 Depth vs. Trees](../performances/wp3_stage1_depth_trees_exp5.png)
+  * ![Exp 5 Stage 2 Learning Rate vs. Trees](../performances/wp3_stage2_lr_trees_exp5.png)
+  * ![Exp 5 Stage 3 Subsampling Summary](../performances/wp3_stage3_subsampling_exp5.png)
+  * ![Exp 5 Tuned Log Loss Curve](../performances/xgboost_tuned_logloss_exp5.png)
+  * ![Exp 5 Tuned Error Curve](../performances/xgboost_tuned_error_exp5.png)
+  * ![Exp 5 Benchmark Comparison](../performances/xgboost_tuning_experiment_exp5.png)
+
+---
+
+### Experiment 6 (Validation Log Loss: `0.358754` | Accuracy: `83.76%`)
+* **Note:** Recorded across two identical-grid runs.
+* **Selected Stage 4 / Final Hyperparameters:** `max_depth=1`, `learning_rate=0.035`, `n_estimators=2600`, `subsample=0.4`, `colsample_bytree=0.5`, `colsample_bylevel=0.5`
+* **Search Grids:**
+  * Stage 1: `max_depth: [1, 2]`, `n_estimators: [150, 200, 300]`
+  * Stage 2: `learning_rate: [0.025, 0.03, 0.035]`, `n_estimators: [2500, 3000, 3500]`
+  * Stage 3: `subsample: [0.25, 0.3]`, `colsample_bytree: [0.4, 0.5, 0.6]`, `colsample_bylevel: [0.4, 0.5, 0.6]`
+  * Stage 4: `max_depth: [1, 2]`, `n_estimators: [2600, 3500]`, `learning_rate: [0.01, 0.035]`, `subsample: [0.3, 0.4]`, `colsample_bytree: [0.5, 0.6]`, `colsample_bylevel: [0.4, 0.5]`
+* **Plots:**
+  * ![Exp 6 Stage 1 Depth vs. Trees](../performances/wp3_stage1_depth_trees_exp6.png)
+  * ![Exp 6 Stage 2 Learning Rate vs. Trees](../performances/wp3_stage2_lr_trees_exp6.png)
+  * ![Exp 6 Stage 3 Subsampling Summary](../performances/wp3_stage3_subsampling_exp6.png)
+  * ![Exp 6 Tuned Log Loss Curve](../performances/xgboost_tuned_logloss_exp6.png)
+  * ![Exp 6 Tuned Error Curve](../performances/xgboost_tuned_error_exp6.png)
+  * ![Exp 6 Benchmark Comparison](../performances/xgboost_tuning_experiment_exp6.png)
+
+---
+
+### Experiment 7 (Validation Log Loss: `0.358666` | Accuracy: `83.80%`)
+* **Selected Stage 4 / Final Hyperparameters:** `max_depth=1`, `learning_rate=0.03`, `n_estimators=2600`, `subsample=0.35`, `colsample_bytree=0.6`, `colsample_bylevel=0.8`
+* **Search Grids:**
+  * Stage 1: `max_depth: [1, 2]`, `n_estimators: [300, 400]`
+  * Stage 2: `learning_rate: [0.015, 0.025, 0.03]`, `n_estimators: [2500, 3000, 3500]`
+  * Stage 3: `subsample: [0.25, 0.3, 0.4]`, `colsample_bytree: [0.5, 0.6]`, `colsample_bylevel: [0.7, 0.8]`
+  * Stage 4: `max_depth: [1, 2]`, `n_estimators: [2600, 3500]`, `learning_rate: [0.01, 0.03]`, `subsample: [0.25, 0.35]`, `colsample_bytree: [0.5, 0.6]`, `colsample_bylevel: [0.7, 0.8]`
+* **Plots:**
+  * ![Exp 7 Stage 1 Depth vs. Trees](../performances/wp3_stage1_depth_trees_exp7.png)
+  * ![Exp 7 Stage 2 Learning Rate vs. Trees](../performances/wp3_stage2_lr_trees_exp7.png)
+  * ![Exp 7 Stage 3 Subsampling Summary](../performances/wp3_stage3_subsampling_exp7.png)
+  * ![Exp 7 Tuned Log Loss Curve](../performances/xgboost_tuned_logloss_exp7.png)
+  * ![Exp 7 Tuned Error Curve](../performances/xgboost_tuned_error_exp7.png)
+  * ![Exp 7 Benchmark Comparison](../performances/xgboost_tuning_experiment_exp7.png)
+
+---
+
+### Experiment 8 (Validation Log Loss: `0.358642` | Accuracy: `83.78%` — Best Logged Log Loss)
+* **Selected Stage 4 / Final Hyperparameters:** `max_depth=1`, `learning_rate=0.03`, `n_estimators=2500`, `subsample=0.3`, `colsample_bytree=0.5`, `colsample_bylevel=0.7`
+* **Search Grids:**
+  * Stage 1: `max_depth: [1, 2, 3, 5]`, `n_estimators: [50, 100, 150, 200]`
+  * Stage 2: `learning_rate: [0.01, 0.03, 0.05, 0.1]`, `n_estimators: [500, 1000, 1500, 2500]`
+  * Stage 3: `subsample: [0.3, 0.5, 0.7, 1.0]`, `colsample_bytree: [0.5, 0.7, 0.85, 1.0]`, `colsample_bylevel: [0.6, 0.85, 1.0]`
+  * Stage 4: `max_depth: [1, 2]`, `n_estimators: [1900, 2500]`, `learning_rate: [0.03, 0.05]`, `subsample: [0.3, 0.4]`, `colsample_bytree: [0.5, 0.6]`, `colsample_bylevel: [0.6, 0.7]`
+* **Plots:**
+  * ![Exp 8 Stage 1 Depth vs. Trees](../performances/wp3_stage1_depth_trees_exp8.png)
+  * ![Exp 8 Stage 2 Learning Rate vs. Trees](../performances/wp3_stage2_lr_trees_exp8.png)
+  * ![Exp 8 Stage 3 Subsampling Summary](../performances/wp3_stage3_subsampling_exp8.png)
+  * ![Exp 8 Tuned Log Loss Curve](../performances/xgboost_tuned_logloss_exp8.png)
+  * ![Exp 8 Tuned Error Curve](../performances/xgboost_tuned_error_exp8.png)
+  * ![Exp 8 Benchmark Comparison](../performances/xgboost_tuning_experiment_exp8.png)
+
+---
+
+## Summary Takeaway for WP3 Part B
+
+Across all 8 experiments (`55` total `.png` files in `performances/`: `7` general baseline/stage/final plots plus `48` experiment-specific plots across Experiments 1–8), tuning XGBoost lowered validation log loss from `0.369669` (Untuned XGBoost) to `0.358642` (Experiment 8), an improvement of `0.011027`. While Logistic Regression (`0.358069`) kept a small log loss lead of `0.000573`, the tuned XGBoost models closed almost the entire gap and stayed very close on accuracy, ROC-AUC, and F1 score.
