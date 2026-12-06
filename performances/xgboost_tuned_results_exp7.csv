@@ -1,0 +1,2 @@
+experiment,model,training_records,validation_records,number_of_features,validation_accuracy,validation_logloss,validation_roc_auc,validation_precision,validation_recall,validation_f1,loaded_model_accuracy,total_grid_search_seconds,colsample_bylevel,colsample_bytree,learning_rate,max_depth,n_estimators,subsample
+7,Tuned XGBoost (Exp 7),64000,16000,54,0.838,0.35866579413414,0.9038314340886928,0.7851183765501691,0.6799453231790666,0.7287568020092089,0.838,112.66,0.8,0.6,0.03,1,2600,0.35
