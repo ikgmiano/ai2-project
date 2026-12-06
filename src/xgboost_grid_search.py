@@ -43,6 +43,217 @@ SCORING = {
     "roc_auc": "roc_auc",
 }
 
+# ---------------------------------------------------------------------------
+# All 8 Tuning Experiments (1 = Worst Log Loss -> 8 = Best Logged Log Loss)
+# ---------------------------------------------------------------------------
+EXPERIMENTS = [
+    {
+        "exp_num": 1,
+        "note": "Validation Log Loss: 0.358943 (Accuracy: 83.74%)",
+        "stage1": {
+            "max_depth": [1, 2, 3, 4],
+            "n_estimators": [50, 100, 150, 200, 300],
+        },
+        "stage2": {
+            "learning_rate": [0.01, 0.02, 0.03, 0.05, 0.08],
+            "n_estimators": [1500, 2500, 3500, 4000],
+        },
+        "stage3": {
+            "subsample": [0.2, 0.3, 0.4, 0.5, 0.7],
+            "colsample_bytree": [0.3, 0.4, 0.5, 0.6, 0.7],
+            "colsample_bylevel": [0.5, 0.6, 0.7, 0.85],
+        },
+        "stage4": {
+            "max_depth": [1, 2],
+            "n_estimators": [1100, 1500],
+            "learning_rate": [0.05, 0.08],
+            "subsample": [0.4, 0.5],
+            "colsample_bytree": [0.3, 0.4],
+            "colsample_bylevel": [0.7, 0.8],
+        },
+    },
+    {
+        "exp_num": 2,
+        "note": "Validation Log Loss: 0.358843 (Accuracy: 83.73%)",
+        "stage1": {
+            "max_depth": [1],
+            "n_estimators": [200, 300],
+        },
+        "stage2": {
+            "learning_rate": [0.02, 0.028, 0.035],
+            "n_estimators": [2500, 3000, 3500],
+        },
+        "stage3": {
+            "subsample": [0.25, 0.3, 0.35],
+            "colsample_bytree": [0.45, 0.5, 0.55],
+            "colsample_bylevel": [0.5, 0.6, 0.7],
+        },
+        "stage4": {
+            "max_depth": [1, 2],
+            "n_estimators": [2600, 3500],
+            "learning_rate": [0.01, 0.035],
+            "subsample": [0.35, 0.45],
+            "colsample_bytree": [0.45, 0.55],
+            "colsample_bylevel": [0.5, 0.6],
+        },
+    },
+    {
+        "exp_num": 3,
+        "note": "Validation Log Loss: 0.358836 (Accuracy: 83.66%)",
+        "stage1": {
+            "max_depth": [1],
+            "n_estimators": [200, 250, 300],
+        },
+        "stage2": {
+            "learning_rate": [0.025, 0.03, 0.04],
+            "n_estimators": [2000, 2500, 3000],
+        },
+        "stage3": {
+            "subsample": [0.25, 0.3, 0.4],
+            "colsample_bytree": [0.4, 0.5],
+            "colsample_bylevel": [0.5, 0.65, 0.75],
+        },
+        "stage4": {
+            "max_depth": [1, 2],
+            "n_estimators": [2250, 3000],
+            "learning_rate": [0.01, 0.04],
+            "subsample": [0.4, 0.5],
+            "colsample_bytree": [0.5, 0.6],
+            "colsample_bylevel": [0.5, 0.6],
+        },
+    },
+    {
+        "exp_num": 4,
+        "note": "Validation Log Loss: 0.358834 (Accuracy: 83.74%)",
+        "stage1": {
+            "max_depth": [1],
+            "n_estimators": [200],
+        },
+        "stage2": {
+            "learning_rate": [0.015, 0.02, 0.025],
+            "n_estimators": [2500, 3500, 4500],
+        },
+        "stage3": {
+            "subsample": [0.25, 0.3, 0.35],
+            "colsample_bytree": [0.4, 0.5, 0.6],
+            "colsample_bylevel": [0.6, 0.7, 0.8],
+        },
+        "stage4": {
+            "max_depth": [1, 2],
+            "n_estimators": [3400, 4500],
+            "learning_rate": [0.01, 0.025],
+            "subsample": [0.35, 0.45],
+            "colsample_bytree": [0.5, 0.6],
+            "colsample_bylevel": [0.7, 0.8],
+        },
+    },
+    {
+        "exp_num": 5,
+        "note": "Validation Log Loss: 0.358775 (Accuracy: 83.69%)",
+        "stage1": {
+            "max_depth": [1],
+            "n_estimators": [250, 300, 400],
+        },
+        "stage2": {
+            "learning_rate": [0.015, 0.02, 0.03],
+            "n_estimators": [3000, 4000],
+        },
+        "stage3": {
+            "subsample": [0.2, 0.3, 0.35],
+            "colsample_bytree": [0.4, 0.5],
+            "colsample_bylevel": [0.5, 0.7],
+        },
+        "stage4": {
+            "max_depth": [1, 2],
+            "n_estimators": [3000, 4000],
+            "learning_rate": [0.01, 0.03],
+            "subsample": [0.3, 0.4],
+            "colsample_bytree": [0.5, 0.6],
+            "colsample_bylevel": [0.7, 0.8],
+        },
+    },
+    {
+        "exp_num": 6,
+        "note": "Validation Log Loss: 0.358754 (Accuracy: 83.76%) — Recorded across two identical-grid runs",
+        "stage1": {
+            "max_depth": [1, 2],
+            "n_estimators": [150, 200, 300],
+        },
+        "stage2": {
+            "learning_rate": [0.025, 0.03, 0.035],
+            "n_estimators": [2500, 3000, 3500],
+        },
+        "stage3": {
+            "subsample": [0.25, 0.3],
+            "colsample_bytree": [0.4, 0.5, 0.6],
+            "colsample_bylevel": [0.4, 0.5, 0.6],
+        },
+        "stage4": {
+            "max_depth": [1, 2],
+            "n_estimators": [2600, 3500],
+            "learning_rate": [0.01, 0.035],
+            "subsample": [0.3, 0.4],
+            "colsample_bytree": [0.5, 0.6],
+            "colsample_bylevel": [0.4, 0.5],
+        },
+    },
+    {
+        "exp_num": 7,
+        "note": "Validation Log Loss: 0.358666 (Accuracy: 83.80%)",
+        "stage1": {
+            "max_depth": [1, 2],
+            "n_estimators": [300, 400],
+        },
+        "stage2": {
+            "learning_rate": [0.015, 0.025, 0.03],
+            "n_estimators": [2500, 3000, 3500],
+        },
+        "stage3": {
+            "subsample": [0.25, 0.3, 0.4],
+            "colsample_bytree": [0.5, 0.6],
+            "colsample_bylevel": [0.7, 0.8],
+        },
+        "stage4": {
+            "max_depth": [1, 2],
+            "n_estimators": [2600, 3500],
+            "learning_rate": [0.01, 0.03],
+            "subsample": [0.25, 0.35],
+            "colsample_bytree": [0.5, 0.6],
+            "colsample_bylevel": [0.7, 0.8],
+        },
+    },
+    {
+        "exp_num": 8,
+        "note": "Validation Log Loss: 0.358642 (Accuracy: 83.78%) — Best Logged Log Loss",
+        "stage1": {
+            "max_depth": [1, 2, 3, 5],
+            "n_estimators": [50, 100, 150, 200],
+        },
+        "stage2": {
+            "learning_rate": [0.01, 0.03, 0.05, 0.1],
+            "n_estimators": [500, 1000, 1500, 2500],
+        },
+        "stage3": {
+            "subsample": [0.3, 0.5, 0.7, 1.0],
+            "colsample_bytree": [0.5, 0.7, 0.85, 1.0],
+            "colsample_bylevel": [0.6, 0.85, 1.0],
+        },
+        "stage4": {
+            "max_depth": [1, 2],
+            "n_estimators": [1900, 2500],
+            "learning_rate": [0.03, 0.05],
+            "subsample": [0.3, 0.4],
+            "colsample_bytree": [0.5, 0.6],
+            "colsample_bylevel": [0.6, 0.7],
+        },
+    },
+]
+
+
+def with_exp_suffix(path: Path, exp_num: int) -> Path:
+    """Append _exp<n> before the file extension (e.g., foo.png -> foo_exp1.png)."""
+    return path.with_name(f"{path.stem}_exp{exp_num}{path.suffix}")
+
 
 # ===========================================================================
 # STEP 1: Load Data & Construct PredefinedSplit
@@ -110,18 +321,7 @@ def run_grid_stage(
     cv: PredefinedSplit,
     output_csv: Path,
 ) -> tuple[dict, pd.DataFrame, float]:
-    """
-    Execute an exhaustive GridSearchCV stage against the fixed WP1 validation set.
-
-    Book Reference:
-        Brownlee (2018), Chapter 11 ("Tune Multithreading Support for XGBoost"):
-        Set n_jobs=1 inside XGBClassifier when GridSearchCV runs with n_jobs=-1
-        to avoid nested OpenMP thread contention across CPU cores.
-    Design Note:
-        refit=False prevents GridSearchCV from refitting on X_train + X_val combined
-        before validation metrics are computed. Optimal hyperparameters are extracted
-        directly from cv_results_ ranked by lowest validation log loss.
-    """
+    """Execute an exhaustive GridSearchCV stage against the fixed WP1 validation set."""
     n_candidates = int(np.prod([len(v) for v in param_grid.values()]))
     print(f"\n=== {stage_name} ({n_candidates} combinations) ===")
     print(f"Fixed params: {base_params}")
@@ -129,7 +329,7 @@ def run_grid_stage(
 
     estimator = XGBClassifier(
         random_state=RANDOM_STATE,
-        n_jobs=1,  # Single-threaded estimator; GridSearchCV handles parallelism
+        n_jobs=1,
         tree_method="hist",
         eval_metric="logloss",
         **base_params,
@@ -140,7 +340,7 @@ def run_grid_stage(
         param_grid=param_grid,
         scoring=SCORING,
         cv=cv,
-        n_jobs=-1,  # Utilize all available CPU cores across grid candidates
+        n_jobs=-1,
         refit=False,
         verbose=1,
         return_train_score=True,
@@ -186,7 +386,7 @@ def plot_two_param_curve(
     title: str,
     output_path: Path,
 ) -> None:
-    """Plot validation log loss across a 2D hyperparameter grid (Brownlee Ch. 14/15)."""
+    """Plot validation log loss across a 2D hyperparameter grid."""
     fig, ax = plt.subplots(figsize=(8, 5))
     x_col = f"param_{x_param}"
     s_col = f"param_{series_param}"
@@ -213,7 +413,7 @@ def plot_two_param_curve(
 
 
 def plot_subsampling_summary(results_df: pd.DataFrame, output_path: Path) -> None:
-    """Plot marginal mean validation log loss for row and column subsampling (Ch. 16)."""
+    """Plot marginal mean validation log loss for row and column subsampling."""
     fig, axes = plt.subplots(1, 3, figsize=(14, 4.2), sharey=True)
     specs = [
         ("param_subsample", "subsample (Row Sampling)"),
@@ -273,67 +473,274 @@ def save_learning_curve(
     fig.tight_layout()
     fig.savefig(output_path, dpi=150)
     plt.close(fig)
+    print(f"Saved learning curve to: {output_path}")
 
 
-# ===========================================================================
-# Helper: Build Stage 4 Joint Refinement Grid Around Stage 1-3 Winners
-# ===========================================================================
-def build_joint_refinement_grid(
-    best_depth: int,
-    best_n_estimators: int,
-    best_lr: float,
-    best_subsample: float,
-    best_colsample_bytree: float,
-    best_colsample_bylevel: float,
-) -> dict:
-    """
-    Construct a compact simultaneous exhaustive grid across all 6 hyperparameters
-    centered around the Stage 1–3 winners to capture cross-parameter interactions.
-    """
-    depths = sorted({max(2, best_depth - 1), best_depth, best_depth + 1})
+def _format_params(params: dict) -> str:
+    if not params:
+        return "None"
+    return ", ".join(f"{k}={v}" for k, v in params.items())
 
-    n_est_candidates = sorted(
-        {
-            max(50, int(round(best_n_estimators * 0.75 / 50) * 50)),
-            best_n_estimators,
-            int(round(best_n_estimators * 1.25 / 50) * 50),
-        }
-    )
 
-    lr_grid_ladder = [0.01, 0.03, 0.05, 0.08, 0.1, 0.15, 0.2, 0.3]
-    closest_idx = min(
-        range(len(lr_grid_ladder)), key=lambda i: abs(lr_grid_ladder[i] - best_lr)
-    )
-    lr_candidates = sorted(
-        {
-            lr_grid_ladder[max(0, closest_idx - 1)],
-            best_lr,
-            lr_grid_ladder[min(len(lr_grid_ladder) - 1, closest_idx + 1)],
-        }
-    )
+def save_experiment_comparison_plot(
+    exp_num: int,
+    stage1_best: dict,
+    stage2_best: dict,
+    stage3_best: dict,
+    stage4_best: dict,
+    tuned_summary: dict,
+    comp_df: pd.DataFrame,
+) -> Path:
+    """Save xgboost_tuning_experiment_exp<n>.png from selected stage params & metrics."""
+    out_path = with_exp_suffix(PERF_DIR / "xgboost_tuning_experiment.png", exp_num)
 
-    def _pair_around(val: float, step: float = 0.1) -> list[float]:
-        low = round(max(0.5, val - step), 2)
-        high = round(min(1.0, val + step), 2)
-        # Keep 2 values around winner so total joint combinations stay tractable
-        if val == 1.0:
-            return [low, 1.0]
-        return sorted({val, high})
-
-    return {
-        "max_depth": depths,
-        "n_estimators": n_est_candidates[:2] if len(n_est_candidates) > 2 else n_est_candidates,
-        "learning_rate": lr_candidates[:2] if len(lr_candidates) > 2 else lr_candidates,
-        "subsample": _pair_around(best_subsample),
-        "colsample_bytree": _pair_around(best_colsample_bytree),
-        "colsample_bylevel": _pair_around(best_colsample_bylevel),
+    xgb_base = {
+        "label": "Untuned XGBoost",
+        "accuracy": np.nan,
+        "logloss": np.nan,
+        "roc_auc": np.nan,
+        "f1": np.nan,
     }
+    lr_base = {
+        "label": "Logistic Baseline",
+        "accuracy": np.nan,
+        "logloss": np.nan,
+        "roc_auc": np.nan,
+        "f1": np.nan,
+    }
+
+    xgb_rows = comp_df[
+        comp_df["model"].str.contains("Baseline XGBoost", case=False, na=False)
+    ]
+    if not xgb_rows.empty:
+        r = xgb_rows.iloc[0]
+        xgb_base.update(
+            {
+                "accuracy": float(r["validation_accuracy"]),
+                "logloss": float(r["validation_logloss"]),
+                "roc_auc": (
+                    float(r["validation_roc_auc"])
+                    if pd.notna(r["validation_roc_auc"])
+                    else np.nan
+                ),
+                "f1": (
+                    float(r["validation_f1"])
+                    if pd.notna(r["validation_f1"])
+                    else np.nan
+                ),
+            }
+        )
+
+    lr_rows = comp_df[
+        comp_df["model"].str.contains("Logistic Regression", case=False, na=False)
+    ]
+    if not lr_rows.empty:
+        r = lr_rows.iloc[0]
+        lr_base.update(
+            {
+                "accuracy": float(r["validation_accuracy"]),
+                "logloss": float(r["validation_logloss"]),
+                "roc_auc": (
+                    float(r["validation_roc_auc"])
+                    if pd.notna(r["validation_roc_auc"])
+                    else np.nan
+                ),
+                "f1": (
+                    float(r["validation_f1"])
+                    if pd.notna(r["validation_f1"])
+                    else np.nan
+                ),
+            }
+        )
+
+    tuned_label = f"Tuned XGBoost (Exp {exp_num})"
+    tuned_acc = float(tuned_summary["validation_accuracy"])
+    tuned_ll = float(tuned_summary["validation_logloss"])
+    tuned_auc = float(tuned_summary["validation_roc_auc"])
+    tuned_f1 = float(tuned_summary["validation_f1"])
+
+    models = [xgb_base["label"], lr_base["label"], tuned_label]
+    colors = ["#9AA5B1", "#2B6CB0", "#2F855A"]
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 6.2))
+    fig.subplots_adjust(top=0.73, bottom=0.26, wspace=0.28)
+
+    ax_ll = axes[0]
+    ll_vals = [xgb_base["logloss"], lr_base["logloss"], tuned_ll]
+    bars_ll = ax_ll.bar(
+        models,
+        ll_vals,
+        color=colors,
+        width=0.52,
+        edgecolor="#1A202C",
+        linewidth=0.6,
+    )
+    ax_ll.set_title(
+        "Validation Log Loss (Lower is Better)",
+        fontsize=11,
+        fontweight="bold",
+        pad=10,
+    )
+    ax_ll.set_ylabel("Log Loss")
+    finite_ll = [v for v in ll_vals if np.isfinite(v)]
+    if finite_ll:
+        ax_ll.set_ylim(min(finite_ll) - 0.004, max(finite_ll) + 0.004)
+    ax_ll.grid(axis="y", linestyle="--", alpha=0.45)
+    ax_ll.set_axisbelow(True)
+
+    for bar in bars_ll:
+        h = bar.get_height()
+        if np.isfinite(h):
+            ax_ll.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                h + 0.00025,
+                f"{h:.6f}",
+                ha="center",
+                va="bottom",
+                fontsize=8.5,
+                fontweight="bold",
+            )
+
+    if np.isfinite(lr_base["logloss"]):
+        ax_ll.axhline(
+            lr_base["logloss"],
+            color="#2B6CB0",
+            linestyle=":",
+            linewidth=1.2,
+            label=f"LogReg Ref ({lr_base['logloss']:.6f})",
+        )
+        ax_ll.legend(loc="upper right", fontsize=8.5, frameon=True)
+
+    ax_m = axes[1]
+    metric_names = ["Accuracy", "ROC-AUC", "F1 Score"]
+    x = np.arange(len(metric_names))
+    width = 0.25
+
+    groups = [
+        (
+            xgb_base["label"],
+            colors[0],
+            [xgb_base["accuracy"], xgb_base["roc_auc"], xgb_base["f1"]],
+        ),
+        (
+            lr_base["label"],
+            colors[1],
+            [lr_base["accuracy"], lr_base["roc_auc"], lr_base["f1"]],
+        ),
+        (tuned_label, colors[2], [tuned_acc, tuned_auc, tuned_f1]),
+    ]
+
+    for idx, (lbl, col, vals) in enumerate(groups):
+        offset = (idx - 1) * width
+        bars = ax_m.bar(
+            x + offset,
+            vals,
+            width=width,
+            label=lbl,
+            color=col,
+            edgecolor="#1A202C",
+            linewidth=0.6,
+        )
+        for bar in bars:
+            h = bar.get_height()
+            if np.isfinite(h):
+                ax_m.text(
+                    bar.get_x() + bar.get_width() / 2.0,
+                    h + 0.003,
+                    f"{h:.4f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=8,
+                    fontweight="bold",
+                )
+            else:
+                ax_m.text(
+                    bar.get_x() + bar.get_width() / 2.0,
+                    0.69,
+                    "N/A",
+                    ha="center",
+                    va="bottom",
+                    fontsize=8,
+                    color="#666666",
+                    style="italic",
+                )
+
+    ax_m.set_title(
+        "Classification Metrics Comparison (Higher is Better)",
+        fontsize=11,
+        fontweight="bold",
+        pad=10,
+    )
+    ax_m.set_ylabel("Score")
+    ax_m.set_xticks(x)
+    ax_m.set_xticklabels(metric_names)
+    ax_m.set_ylim(0.68, 0.94)
+    ax_m.grid(axis="y", linestyle="--", alpha=0.45)
+    ax_m.set_axisbelow(True)
+    ax_m.legend(loc="lower right", fontsize=8.5, frameon=True)
+
+    delta_xgb = (
+        (xgb_base["logloss"] - tuned_ll) if np.isfinite(xgb_base["logloss"]) else np.nan
+    )
+    delta_lr = (
+        (tuned_ll - lr_base["logloss"]) if np.isfinite(lr_base["logloss"]) else np.nan
+    )
+
+    subtitle_parts = []
+    if np.isfinite(delta_xgb):
+        subtitle_parts.append(f"vs. Untuned XGB Log Loss: {-delta_xgb:+.6f}")
+    if np.isfinite(delta_lr):
+        subtitle_parts.append(f"vs. Logistic Log Loss: {delta_lr:+.6f}")
+    subtitle = " | ".join(subtitle_parts)
+
+    fig.suptitle(
+        f"XGBoost Tuning Experiment {exp_num} — Model Benchmark Comparison\n{subtitle}",
+        fontsize=12.5,
+        fontweight="bold",
+        y=0.95,
+    )
+
+    fig.text(
+        0.5,
+        0.79,
+        f"Final Selected Params: {_format_params(stage4_best)}",
+        ha="center",
+        va="center",
+        fontsize=9,
+        fontweight="bold",
+        color="#1A365D",
+        bbox=dict(
+            boxstyle="round,pad=0.35", facecolor="#EDF2F7", edgecolor="#CBD5E0"
+        ),
+    )
+
+    stage_breakdown = (
+        f"Stage 1 Best: {_format_params(stage1_best)}  |  "
+        f"Stage 2 Best: {_format_params(stage2_best)}\n"
+        f"Stage 3 Best: {_format_params(stage3_best)}  |  "
+        f"Stage 4 Best: {_format_params(stage4_best)}"
+    )
+    fig.text(
+        0.5,
+        0.07,
+        stage_breakdown,
+        ha="center",
+        va="center",
+        fontsize=8.5,
+        color="#2D3748",
+    )
+
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+    print(f"Saved experiment comparison plot to: {out_path}")
+    return out_path
 
 
 # ===========================================================================
 # STEP 6: Fit Final Tuned Model on X_train Only, Evaluate, Plot, Serialize
 # ===========================================================================
 def train_evaluate_and_save_final_model(
+    exp_num: int,
     best_params: dict,
     X_train: pd.DataFrame,
     y_train: pd.Series,
@@ -341,11 +748,8 @@ def train_evaluate_and_save_final_model(
     y_val: pd.Series,
     total_search_seconds: float,
 ) -> dict:
-    """
-    Fit the GridSearchCV-optimal XGBClassifier strictly on X_train (64,000 rows),
-    evaluate on X_val (16,000 rows), export learning curves, and serialize via Joblib.
-    """
-    print("\n=== Final Step: Fit Optimal XGBoost Model on X_train & Evaluate ===")
+    """Fit optimal XGBClassifier on X_train, evaluate on X_val, save plots/model."""
+    print(f"\n=== [Exp {exp_num}] Final Step: Fit Optimal XGBoost Model & Evaluate ===")
     print(f"Optimal hyperparameters: {best_params}")
 
     final_model = XGBClassifier(
@@ -384,7 +788,6 @@ def train_evaluate_and_save_final_model(
         classification_report(y_val, y_pred, digits=4),
     )
 
-    # Export learning curves & per-iteration history
     eval_results = final_model.evals_result()
     epochs = len(eval_results["validation_0"]["logloss"])
     x_axis = range(epochs)
@@ -394,16 +797,16 @@ def train_evaluate_and_save_final_model(
         train_scores=eval_results["validation_0"]["logloss"],
         val_scores=eval_results["validation_1"]["logloss"],
         ylabel="Log Loss",
-        title="Tuned XGBoost Log Loss",
-        output_path=TUNED_LOGLOSS_PLOT,
+        title=f"Tuned XGBoost Log Loss (Exp {exp_num})",
+        output_path=with_exp_suffix(TUNED_LOGLOSS_PLOT, exp_num),
     )
     save_learning_curve(
         x_axis=x_axis,
         train_scores=eval_results["validation_0"]["error"],
         val_scores=eval_results["validation_1"]["error"],
         ylabel="Classification Error",
-        title="Tuned XGBoost Classification Error",
-        output_path=TUNED_ERROR_PLOT,
+        title=f"Tuned XGBoost Classification Error (Exp {exp_num})",
+        output_path=with_exp_suffix(TUNED_ERROR_PLOT, exp_num),
     )
 
     pd.DataFrame(
@@ -414,28 +817,23 @@ def train_evaluate_and_save_final_model(
             "training_logloss": eval_results["validation_0"]["logloss"],
             "validation_logloss": eval_results["validation_1"]["logloss"],
         }
-    ).to_csv(TUNED_HISTORY_CSV, index=False)
+    ).to_csv(with_exp_suffix(TUNED_HISTORY_CSV, exp_num), index=False)
 
-    # Serialize with Joblib and verify exact fidelity
+    exp_model_path = with_exp_suffix(TUNED_MODEL_PATH, exp_num)
+    joblib.dump(final_model, exp_model_path)
     joblib.dump(final_model, TUNED_MODEL_PATH)
-    loaded = joblib.load(TUNED_MODEL_PATH)
+
+    loaded = joblib.load(exp_model_path)
     loaded_preds = loaded.predict(X_val)
     loaded_probs = loaded.predict_proba(X_val)[:, 1]
     loaded_acc = accuracy_score(y_val, loaded_preds)
 
-    assert np.array_equal(
-        y_pred, loaded_preds
-    ), "Loaded tuned XGBoost predictions do not match original model."
-    assert np.allclose(
-        y_prob, loaded_probs
-    ), "Loaded tuned XGBoost probabilities do not match original model."
-
-    print(f"\nSaved tuned model to:    {TUNED_MODEL_PATH}")
-    print(f"Loaded Model Accuracy:   {loaded_acc * 100.0:.2f}%")
-    print("Serialization check passed: predictions and probabilities are identical.")
+    assert np.array_equal(y_pred, loaded_preds)
+    assert np.allclose(y_prob, loaded_probs)
 
     summary = {
-        "model": "Tuned XGBoost (GridSearchCV)",
+        "experiment": exp_num,
+        "model": f"Tuned XGBoost (Exp {exp_num})",
         "training_records": len(X_train),
         "validation_records": len(X_val),
         "number_of_features": X_train.shape[1],
@@ -449,13 +847,15 @@ def train_evaluate_and_save_final_model(
         "total_grid_search_seconds": round(total_search_seconds, 2),
         **best_params,
     }
+    pd.DataFrame([summary]).to_csv(
+        with_exp_suffix(TUNED_RESULTS_CSV, exp_num), index=False
+    )
     pd.DataFrame([summary]).to_csv(TUNED_RESULTS_CSV, index=False)
-    print(f"Saved tuned summary to:  {TUNED_RESULTS_CSV}")
     return summary
 
 
-def export_model_comparison(tuned_summary: dict) -> None:
-    """Consolidate WP2 Baseline XGBoost, WP3 Logistic Regression, and WP3 Tuned XGBoost."""
+def export_model_comparison(exp_num: int, tuned_summary: dict) -> pd.DataFrame:
+    """Consolidate WP2 Baseline XGBoost, WP3 Logistic Regression, and Tuned XGBoost."""
     rows = []
 
     if WP2_RESULTS_CSV.exists():
@@ -493,10 +893,142 @@ def export_model_comparison(tuned_summary: dict) -> None:
     )
 
     comp_df = pd.DataFrame(rows)
+    comp_df.to_csv(with_exp_suffix(COMPARISON_CSV, exp_num), index=False)
     comp_df.to_csv(COMPARISON_CSV, index=False)
-    print("\n=== WP3 Validation Benchmark Comparison ===")
+    print(f"\n=== [Exp {exp_num}] WP3 Validation Benchmark Comparison ===")
     print(comp_df.to_string(index=False))
-    print(f"\nSaved comparison table to: {COMPARISON_CSV}")
+    return comp_df
+
+
+# ===========================================================================
+# Single Experiment Runner
+# ===========================================================================
+def run_single_experiment(
+    exp_cfg: dict,
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    X_val: pd.DataFrame,
+    y_val: pd.Series,
+    X_train_val: pd.DataFrame,
+    y_train_val: pd.Series,
+    ps: PredefinedSplit,
+) -> dict:
+    exp_num = exp_cfg["exp_num"]
+    print(f"\n#######################################################################")
+    print(f"# RUNNING EXPERIMENT {exp_num}: {exp_cfg['note']}")
+    print(f"#######################################################################")
+
+    total_time = 0.0
+
+    # Stage 1
+    stage1_best, stage1_df, t1 = run_grid_stage(
+        stage_name=f"Exp {exp_num} - Stage 1 (Ch. 14): max_depth x n_estimators",
+        base_params={},
+        param_grid=exp_cfg["stage1"],
+        X_train_val=X_train_val,
+        y_train_val=y_train_val,
+        cv=ps,
+        output_csv=with_exp_suffix(
+            PERF_DIR / "xgboost_gridsearch_stage1_trees.csv", exp_num
+        ),
+    )
+    total_time += t1
+    plot_two_param_curve(
+        results_df=stage1_df,
+        x_param="n_estimators",
+        series_param="max_depth",
+        xlabel="n_estimators (Number of Trees)",
+        series_label="max_depth",
+        title=f"Exp {exp_num} - Stage 1 (Ch. 14): n_estimators vs. max_depth Log Loss",
+        output_path=with_exp_suffix(
+            PERF_DIR / "wp3_stage1_depth_trees.png", exp_num
+        ),
+    )
+
+    # Stage 2
+    stage2_best, stage2_df, t2 = run_grid_stage(
+        stage_name=f"Exp {exp_num} - Stage 2 (Ch. 15): learning_rate x n_estimators",
+        base_params={"max_depth": stage1_best["max_depth"]},
+        param_grid=exp_cfg["stage2"],
+        X_train_val=X_train_val,
+        y_train_val=y_train_val,
+        cv=ps,
+        output_csv=with_exp_suffix(
+            PERF_DIR / "xgboost_gridsearch_stage2_lr.csv", exp_num
+        ),
+    )
+    total_time += t2
+    plot_two_param_curve(
+        results_df=stage2_df,
+        x_param="n_estimators",
+        series_param="learning_rate",
+        xlabel="n_estimators (Number of Trees)",
+        series_label="learning_rate",
+        title=f"Exp {exp_num} - Stage 2 (Ch. 15): learning_rate vs. n_estimators Log Loss",
+        output_path=with_exp_suffix(
+            PERF_DIR / "wp3_stage2_lr_trees.png", exp_num
+        ),
+    )
+
+    # Stage 3
+    stage3_best, stage3_df, t3 = run_grid_stage(
+        stage_name=f"Exp {exp_num} - Stage 3 (Ch. 16): Row & Column Subsampling",
+        base_params={
+            "max_depth": stage1_best["max_depth"],
+            "learning_rate": stage2_best["learning_rate"],
+            "n_estimators": stage2_best["n_estimators"],
+        },
+        param_grid=exp_cfg["stage3"],
+        X_train_val=X_train_val,
+        y_train_val=y_train_val,
+        cv=ps,
+        output_csv=with_exp_suffix(
+            PERF_DIR / "xgboost_gridsearch_stage3_subsampling.csv", exp_num
+        ),
+    )
+    total_time += t3
+    plot_subsampling_summary(
+        results_df=stage3_df,
+        output_path=with_exp_suffix(
+            PERF_DIR / "wp3_stage3_subsampling.png", exp_num
+        ),
+    )
+
+    # Stage 4
+    stage4_best, _, t4 = run_grid_stage(
+        stage_name=f"Exp {exp_num} - Stage 4: Joint Exhaustive Refinement (All 6 Hyperparameters)",
+        base_params={},
+        param_grid=exp_cfg["stage4"],
+        X_train_val=X_train_val,
+        y_train_val=y_train_val,
+        cv=ps,
+        output_csv=with_exp_suffix(
+            PERF_DIR / "xgboost_gridsearch_stage4_joint.csv", exp_num
+        ),
+    )
+    total_time += t4
+
+    # Final Fit & Comparison Plot
+    tuned_summary = train_evaluate_and_save_final_model(
+        exp_num=exp_num,
+        best_params=stage4_best,
+        X_train=X_train,
+        y_train=y_train,
+        X_val=X_val,
+        y_val=y_val,
+        total_search_seconds=total_time,
+    )
+    comp_df = export_model_comparison(exp_num, tuned_summary)
+    save_experiment_comparison_plot(
+        exp_num=exp_num,
+        stage1_best=stage1_best,
+        stage2_best=stage2_best,
+        stage3_best=stage3_best,
+        stage4_best=stage4_best,
+        tuned_summary=tuned_summary,
+        comp_df=comp_df,
+    )
+    return tuned_summary
 
 
 # ===========================================================================
@@ -516,120 +1048,40 @@ def main() -> None:
         ps,
     ) = load_data_and_predefined_split()
 
-    total_time = 0.0
+    all_summaries = []
+    for exp_cfg in EXPERIMENTS:
+        summary = run_single_experiment(
+            exp_cfg=exp_cfg,
+            X_train=X_train,
+            y_train=y_train,
+            X_val=X_val,
+            y_val=y_val,
+            X_train_val=X_train_val,
+            y_train_val=y_train_val,
+            ps=ps,
+        )
+        all_summaries.append(summary)
 
-    # -----------------------------------------------------------------------
-    # Stage 1 (Brownlee Ch. 14): Tune max_depth and n_estimators
-    # -----------------------------------------------------------------------
-    stage1_best, stage1_df, t1 = run_grid_stage(
-        stage_name="Stage 1 (Ch. 14): max_depth x n_estimators",
-        base_params={},
-        param_grid={
-            "max_depth": [3, 5, 7, 9],
-            "n_estimators": [50, 100, 150, 200],
-        },
-        X_train_val=X_train_val,
-        y_train_val=y_train_val,
-        cv=ps,
-        output_csv=PERF_DIR / "xgboost_gridsearch_stage1_trees.csv",
+    ranked_df = (
+        pd.DataFrame(all_summaries)
+        .sort_values("validation_logloss", ascending=True)
+        .reset_index(drop=True)
     )
-    total_time += t1
-    plot_two_param_curve(
-        results_df=stage1_df,
-        x_param="n_estimators",
-        series_param="max_depth",
-        xlabel="n_estimators (Number of Trees)",
-        series_label="max_depth",
-        title="Stage 1 (Ch. 14): n_estimators vs. max_depth Log Loss",
-        output_path=PERF_DIR / "wp3_stage1_depth_trees.png",
+    ranked_csv = PERF_DIR / "xgboost_all_8_experiments_ranked.csv"
+    ranked_df.to_csv(ranked_csv, index=False)
+    print(f"\n=== All 8 Experiments Ranked (Best Log Loss First) ===")
+    print(
+        ranked_df[
+            [
+                "experiment",
+                "validation_logloss",
+                "validation_accuracy",
+                "validation_roc_auc",
+                "validation_f1",
+            ]
+        ].to_string(index=False)
     )
-
-    # -----------------------------------------------------------------------
-    # Stage 2 (Brownlee Ch. 15): Tune learning_rate and n_estimators
-    # -----------------------------------------------------------------------
-    stage2_best, stage2_df, t2 = run_grid_stage(
-        stage_name="Stage 2 (Ch. 15): learning_rate x n_estimators",
-        base_params={"max_depth": stage1_best["max_depth"]},
-        param_grid={
-            "learning_rate": [0.01, 0.05, 0.1, 0.2, 0.3],
-            "n_estimators": [100, 200, 300, 400, 500],
-        },
-        X_train_val=X_train_val,
-        y_train_val=y_train_val,
-        cv=ps,
-        output_csv=PERF_DIR / "xgboost_gridsearch_stage2_lr.csv",
-    )
-    total_time += t2
-    plot_two_param_curve(
-        results_df=stage2_df,
-        x_param="n_estimators",
-        series_param="learning_rate",
-        xlabel="n_estimators (Number of Trees)",
-        series_label="learning_rate",
-        title="Stage 2 (Ch. 15): learning_rate vs. n_estimators Log Loss",
-        output_path=PERF_DIR / "wp3_stage2_lr_trees.png",
-    )
-
-    # -----------------------------------------------------------------------
-    # Stage 3 (Brownlee Ch. 16): Tune subsample, colsample_bytree, colsample_bylevel
-    # -----------------------------------------------------------------------
-    stage3_best, stage3_df, t3 = run_grid_stage(
-        stage_name="Stage 3 (Ch. 16): Row & Column Subsampling",
-        base_params={
-            "max_depth": stage1_best["max_depth"],
-            "learning_rate": stage2_best["learning_rate"],
-            "n_estimators": stage2_best["n_estimators"],
-        },
-        param_grid={
-            "subsample": [0.6, 0.8, 1.0],
-            "colsample_bytree": [0.6, 0.8, 1.0],
-            "colsample_bylevel": [0.6, 0.8, 1.0],
-        },
-        X_train_val=X_train_val,
-        y_train_val=y_train_val,
-        cv=ps,
-        output_csv=PERF_DIR / "xgboost_gridsearch_stage3_subsampling.csv",
-    )
-    total_time += t3
-    plot_subsampling_summary(
-        results_df=stage3_df,
-        output_path=PERF_DIR / "wp3_stage3_subsampling.png",
-    )
-
-    # -----------------------------------------------------------------------
-    # Stage 4: Joint Exhaustive Refinement Across All 6 Hyperparameters
-    # -----------------------------------------------------------------------
-    joint_grid = build_joint_refinement_grid(
-        best_depth=stage1_best["max_depth"],
-        best_n_estimators=stage2_best["n_estimators"],
-        best_lr=stage2_best["learning_rate"],
-        best_subsample=stage3_best["subsample"],
-        best_colsample_bytree=stage3_best["colsample_bytree"],
-        best_colsample_bylevel=stage3_best["colsample_bylevel"],
-    )
-    stage4_best, _, t4 = run_grid_stage(
-        stage_name="Stage 4: Joint Exhaustive Refinement (All 6 Hyperparameters)",
-        base_params={},
-        param_grid=joint_grid,
-        X_train_val=X_train_val,
-        y_train_val=y_train_val,
-        cv=ps,
-        output_csv=PERF_DIR / "xgboost_gridsearch_stage4_joint.csv",
-    )
-    total_time += t4
-
-    # -----------------------------------------------------------------------
-    # Final Fit, Evaluation, Curves, Serialization & Comparison Table
-    # -----------------------------------------------------------------------
-    tuned_summary = train_evaluate_and_save_final_model(
-        best_params=stage4_best,
-        X_train=X_train,
-        y_train=y_train,
-        X_val=X_val,
-        y_val=y_val,
-        total_search_seconds=total_time,
-    )
-    export_model_comparison(tuned_summary)
+    print(f"\nSaved ranked summary to: {ranked_csv}")
 
 
 if __name__ == "__main__":
