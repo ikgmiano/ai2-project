@@ -1,0 +1,2 @@
+model,training_records,validation_records,number_of_features,converged,iterations,validation_accuracy,validation_logloss,validation_roc_auc,validation_precision,validation_recall,validation_f1,loaded_model_accuracy
+"Baseline Logistic Regression (Default, Scaled Pipeline)",64000,16000,54,True,14,0.838,0.3580685413416788,0.9041869540464809,0.7840934621433385,0.6815075180628783,0.7292101964061847,0.838
