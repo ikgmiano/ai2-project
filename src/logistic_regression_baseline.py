@@ -39,7 +39,7 @@ def load_data() -> tuple[pd.DataFrame, pd.Series, pd.DataFrame, pd.Series]:
     print("=== Step 1: Load Preprocessed WP1 Partitions ===")
     print(f"Training features:   {X_train.shape}")
     print(f"Validation features: {X_val.shape}")
-    return X_train, y_train, X_val, y_val
+    return X_train, y_train, X_val, y_val # type: ignore
 
 
 def run_unscaled_diagnostic(
@@ -144,7 +144,7 @@ def train_and_evaluate_pipeline(
         "validation_recall": rec,
         "validation_f1": f1,
     }
-    return pipeline, y_pred, y_prob, metrics
+    return pipeline, y_pred, y_prob, metrics # type: ignore
 
 
 def serialize_and_verify(
@@ -173,7 +173,7 @@ def serialize_and_verify(
 
     print(f"Loaded Model Accuracy: {loaded_acc * 100.0:.2f}%")
     print("Serialization check passed: predictions and probabilities are identical.")
-    return loaded_acc
+    return loaded_acc # type: ignore
 
 
 def main() -> None:

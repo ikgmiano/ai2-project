@@ -282,7 +282,7 @@ def load_data_and_predefined_split() -> (
     y_val = pd.read_csv(DATA_DIR / "y_val.csv").squeeze("columns")
 
     X_train_val = pd.concat([X_train, X_val], axis=0, ignore_index=True)
-    y_train_val = pd.concat([y_train, y_val], axis=0, ignore_index=True)
+    y_train_val = pd.concat([y_train, y_val], axis=0, ignore_index=True) # type: ignore
 
     test_fold = np.concatenate(
         [
@@ -306,7 +306,7 @@ def load_data_and_predefined_split() -> (
         X_train_val,
         y_train_val,
         predefined_split,
-    )
+    ) # type: ignore
 
 
 # ===========================================================================
