@@ -1,2 +1,2 @@
 experiment,model,training_records,validation_records,number_of_features,validation_accuracy,validation_logloss,validation_roc_auc,validation_precision,validation_recall,validation_f1,loaded_model_accuracy,total_grid_search_seconds,colsample_bylevel,colsample_bytree,learning_rate,max_depth,n_estimators,subsample
-5,Tuned XGBoost (Exp 5),64000,16000,54,0.836875,0.35877498984336853,0.9037728015214994,0.7833446174678402,0.6777973052138254,0.7267587939698492,0.836875,124.2,0.8,0.6,0.01,2,3000,0.3
+5,Tuned XGBoost (Exp 5),64000,16000,54,0.8370625,0.3589036464691162,0.9037021067822093,0.7837471783295711,0.6779925795743019,0.7270442885561721,0.8370625,246.24,0.8,0.5,0.01,2,3000,0.3
